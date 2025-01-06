@@ -2,3 +2,6 @@ __pycache__/
 
 .env
 /.idea
+
+/chat_files/*
+!.gitkeep

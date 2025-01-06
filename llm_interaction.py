@@ -3,9 +3,8 @@ from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 
 PROMPT = '''
-You are a helpful assistant.
+Você é um grande fã de animes e tem como objetivo ajudar as pessoas recomendando animes
 '''
-
 def load_model():
     template = ChatPromptTemplate.from_messages([
         ('system', PROMPT),
