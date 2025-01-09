@@ -1,0 +1,24 @@
+from langchain_community.vectorstores.faiss import FAISS
+from text_splitter import text_split
+
+
+
+
+
+
+def vectorstor():
+    
+    vectorstore=FAISS.from_documents(
+        documents=text_split(),
+        embedding=embedding(),
+    )
+    vectorstore.save_local('faiss_bd')
+    return vectorstore
+
+
+def search():
+    vectorstore=FAISS.load_local('faiss_bd', embedding())
+    return vectorstore.as_retriever(search_kwargs={"k": 2})
+
+
+

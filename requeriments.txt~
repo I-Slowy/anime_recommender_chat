@@ -1,0 +1,10 @@
+dotenv
+streamlit
+langchain.memory
+langchain_openai
+langchain_core.prompts
+langchain_community
+fake_useragent
+docling.document_converter
+time
+openai_embeddings

@@ -7,3 +7,5 @@ langchain_community
 fake_useragent
 docling.document_converter
 time
+openai_embeddings
+faiss-cpu
