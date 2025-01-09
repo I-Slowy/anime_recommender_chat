@@ -3,6 +3,7 @@ __pycache__/
 .env
 /.idea
 
-/chat_files/*
+rag/chat_files/*
 !.gitkeep
-/
+/rag/faiss_bd/*
+!.gitkeep
