@@ -1,16 +1,15 @@
-from dotenv import load_dotenv
+import os
 import streamlit as st
+from dotenv import load_dotenv
 from langchain.memory import ConversationBufferMemory
 
 from rag.process_data import text_split
 from rag.vector_db import vectorstore_save_document, search
 from llm_interaction import load_model, initialize_chat, process_new_message
 
-st.set_page_config(layout="wide")
-
 
 def page_chat():
-    if st.button("embbeding"):
+    if st.button("embedding"):
         text_list = text_split()
         vectorstore_save_document(text_list)
         resultados = search('quais animes continuam nessa temporada?')
@@ -32,6 +31,8 @@ def page_chat():
 
 
 def main():
+    os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
+    st.set_page_config(layout="wide")
     load_dotenv()
     load_model()
     page_chat()

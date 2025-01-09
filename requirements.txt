@@ -1,0 +1,9 @@
+langchain-community~=0.3.14
+langchain-openai~=0.2.14
+langchain-text-splitters~=0.3.5
+docling~=2.15.0
+langchain-core~=0.3.29
+pydantic~=2.10.5
+streamlit~=1.41.1
+python-dotenv~=1.0.1
+langchain~=0.3.14

@@ -1,8 +1,5 @@
 from langchain_community.vectorstores.faiss import FAISS
 from langchain_openai import OpenAIEmbeddings
-import os
-os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
-
 
 def vectorstore_save_document(text_list):
     embeddings_model = OpenAIEmbeddings(model='text-embedding-3-small')

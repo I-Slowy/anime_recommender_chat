@@ -22,7 +22,7 @@ def load_model():
         ('user', '{input}'),
         MessagesPlaceholder(variable_name='agent_scratchpad')
     ])
-    chat_model = ChatOpenAI(model='gpt-4o-mini')
+    chat_model = ChatOpenAI(model_name='gpt-4o-mini')
 
     tools = [retrieve]
     tools_json = [convert_to_openai_function(tool) for tool in tools]
@@ -42,7 +42,7 @@ def load_model():
 
 def initialize_chat():
     prompt = ChatPromptTemplate.from_messages([('system', PROMPT)])
-    chat_model = ChatOpenAI(model='gpt-4o-mini')
+    chat_model = ChatOpenAI(model_name='gpt-4o-mini')
     memory = ConversationBufferMemory(return_messages=True, memory_key='chat_history')
     chain = prompt | chat_model
     chat = st.chat_message('ai')
@@ -55,6 +55,6 @@ def process_new_message(user_input, chain):
     chat = st.chat_message('human')
     chat.markdown(user_input)
     chat = st.chat_message('ai')
-    # stream = chain.invoke({'input': user_input})
-    # print(stream['output'])
     chat.write_stream(chain.stream({'input': user_input}))
+    # for chunk in chain.stream({'input': user_input}):
+        # chat.write(print(chunk['output']))
