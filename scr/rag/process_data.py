@@ -5,7 +5,7 @@ from docling.document_converter import DocumentConverter
 
 
 def save_text_as_file(text, file_name):
-    file_path = os.path.join(os.getcwd(), 'rag/chat_files', file_name)
+    file_path = os.path.join(os.getcwd(), 'scr/rag/chat_files', file_name)
     with open(file_path, 'w', encoding='utf-8') as f:
         f.write(text)
 
@@ -14,9 +14,9 @@ def load_site():
     source = "https://www.intoxianime.com/2024/11/guia-de-novos-animes-de-janeiro-2025/"
     converter = DocumentConverter()
     result = converter.convert(source)
-    save_text_as_file(result.document.export_to_markdown(), 'guia-de-novos-animes-de-janeiro-2025.txt')
-    print(result.document.export_to_markdown())
-    return result
+    markdown_result = result.document.export_to_markdown()
+    save_text_as_file(markdown_result, 'guia-de-novos-animes-de-janeiro-2025.txt')
+    return markdown_result
 
 
 def text_split(text, chunk_size=1000, chunk_overlap=100):

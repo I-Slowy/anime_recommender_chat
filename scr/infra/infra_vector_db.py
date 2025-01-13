@@ -12,7 +12,7 @@ def vectorstore_save_document(text_list):
 
 
 def search(query):
-    vectorstore = FAISS.load_local('rag/faiss_bd', OpenAIEmbeddings(model='text-embedding-3-small'),
+    vectorstore = FAISS.load_local('scr/rag/faiss_bd', OpenAIEmbeddings(model='text-embedding-3-small'),
                                    allow_dangerous_deserialization=True)
     vectorstore.as_retriever(search_kwargs={"k": 2})
     resultados = vectorstore.similarity_search(query, k=2)

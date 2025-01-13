@@ -8,10 +8,9 @@ from scr.ai.llm_interaction import load_agent, initialize_chat, process_new_mess
 
 def page_chat(pool):
     # if st.button("embedding"):
-    #     text_list = text_split()
+    #     text = load_site()
+    #     text_list = text_split(text, 1500, 200)
     #     vectorstore_save_document(text_list)
-    #     resultados = search('quais animes continuam nessa temporada?')
-    #     st.chat_message('ai').write(resultados)
     agent = load_agent(pool)
     initialize_chat(agent, pool)
     user_input = st.chat_input("Type a message...")
