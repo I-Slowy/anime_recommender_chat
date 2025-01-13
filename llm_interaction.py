@@ -1,12 +1,9 @@
+import uuid
+
 import streamlit as st
-from langchain.agents import AgentExecutor
-from langchain.agents.format_scratchpad import format_to_openai_function_messages
-from langchain.agents.output_parsers import OpenAIFunctionsAgentOutputParser
-from langchain.memory import ConversationBufferMemory
-from langchain_core.runnables import RunnablePassthrough
-from langchain_core.utils.function_calling import convert_to_openai_function
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langgraph.prebuilt import create_react_agent
+from langgraph.checkpoint.postgres import PostgresSaver
 
 from rag.langchain_tools import retrieve
 
@@ -15,46 +12,41 @@ Você é um grande fã de animes e tem como objetivo ajudar as pessoas recomenda
 '''
 
 
-def load_model():
-    template = ChatPromptTemplate.from_messages([
-        ('system', PROMPT),
-        MessagesPlaceholder(variable_name='chat_history'),
-        ('user', '{input}'),
-        MessagesPlaceholder(variable_name='agent_scratchpad')
-    ])
-    chat_model = ChatOpenAI(model_name='gpt-4o-mini')
-
-    tools = [retrieve]
-    tools_json = [convert_to_openai_function(tool) for tool in tools]
-    pass_through = RunnablePassthrough.assign(
-        agent_scratchpad=lambda x: format_to_openai_function_messages(x['intermediate_steps'])
+def load_model(pool):
+    model = ChatOpenAI(model_name='gpt-4o-mini')
+    checkpointer = PostgresSaver(pool)
+    checkpointer.setup()
+    agent = create_react_agent(
+        model,
+        tools=[retrieve],
+        state_modifier=PROMPT,
+        checkpointer=checkpointer
     )
-    agent_chain = pass_through | template | chat_model.bind(functions=tools_json) | OpenAIFunctionsAgentOutputParser()
-
-    memory = st.session_state.get('memory')
-    agent_executor = AgentExecutor(
-        agent=agent_chain,
-        tools=tools,
-        memory=memory,
-    )
-    st.session_state['chain'] = agent_executor
+    st.session_state['agent'] = agent
 
 
-def initialize_chat():
-    prompt = ChatPromptTemplate.from_messages([('system', PROMPT)])
-    chat_model = ChatOpenAI(model_name='gpt-4o-mini')
-    memory = ConversationBufferMemory(return_messages=True, memory_key='chat_history')
-    chain = prompt | chat_model
-    chat = st.chat_message('ai')
-    response = chat.write_stream(chain.stream({}))
-    memory.chat_memory.add_ai_message(response)
-    st.session_state['memory'] = memory
+def initialize_chat(agent, pool, user_id='1', thread_id='1'):
+    checkpointer = PostgresSaver(pool)
+    config = {"configurable": {"user_id": user_id, "thread_id": thread_id}}
+    if checkpointer.get(config) is None:
+        message_id = str(uuid.uuid4())
+        new_message_config = {"configurable": {"user_id": user_id, "thread_id": thread_id, "message_id": message_id}}
+        chat = st.chat_message('ai')
+        chat.write_stream((chunk.content for chunk, metadata in agent.stream({"messages": ""}, new_message_config, stream_mode="messages")))
+    else:
+        for message in checkpointer.get_tuple(config):
+            if isinstance(message, dict) and 'channel_values' in message and 'messages' in message['channel_values']:
+                for msg in message['channel_values']['messages']:
+                    if 'ToolMessage' not in str(type(msg)) and msg.content is not '':
+                        print(message)
+                        chat = st.chat_message('human' if 'HumanMessage' in str(type(msg)) else 'ai')
+                        chat.markdown(msg.content)
 
 
-def process_new_message(user_input, chain):
+def process_new_message(agent, user_input, user_id='1', thread_id='1'):
     chat = st.chat_message('human')
     chat.markdown(user_input)
     chat = st.chat_message('ai')
-    chat.write_stream(chain.stream({'input': user_input}))
-    # for chunk in chain.stream({'input': user_input}):
-        # chat.write(print(chunk['output']))
+    message_id = str(uuid.uuid4())
+    config = {"configurable": {"user_id": user_id, "thread_id": thread_id, "message_id": message_id}}
+    chat.write_stream((chunk.content for chunk, metadata in agent.stream({"messages": [user_input]}, config, stream_mode="messages")))
