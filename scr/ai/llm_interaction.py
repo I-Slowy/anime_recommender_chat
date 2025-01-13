@@ -5,24 +5,25 @@ from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 
-from rag.langchain_tools import retrieve
+from scr.ai.langchain_tools import retrieve
 
 PROMPT = '''
-Você é um grande fã de animes e tem como objetivo ajudar as pessoas recomendando animes
+Você é um grande fã de animes e tem como objetivo ajudar as pessoas recomendando animes.
 '''
 
 
-def load_model(pool):
+def load_agent(pool):
     model = ChatOpenAI(model_name='gpt-4o-mini')
+    tools = [retrieve]
     checkpointer = PostgresSaver(pool)
     checkpointer.setup()
     agent = create_react_agent(
         model,
-        tools=[retrieve],
+        tools=tools,
         state_modifier=PROMPT,
         checkpointer=checkpointer
     )
-    st.session_state['agent'] = agent
+    return agent
 
 
 def initialize_chat(agent, pool, user_id='1', thread_id='1'):
