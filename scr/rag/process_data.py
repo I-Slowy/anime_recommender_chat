@@ -3,9 +3,11 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from docling.document_converter import DocumentConverter
 
+from constantes import CHAT_FILES_PATH
+
 
 def save_text_as_file(text, file_name):
-    file_path = os.path.join(os.getcwd(), 'scr/rag/chat_files', file_name)
+    file_path = os.path.join(os.getcwd(), CHAT_FILES_PATH, file_name)
     with open(file_path, 'w', encoding='utf-8') as f:
         f.write(text)
 

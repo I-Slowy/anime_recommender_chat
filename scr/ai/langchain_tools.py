@@ -5,6 +5,8 @@ from langchain_core.tools import tool
 from langchain_openai import OpenAIEmbeddings
 from pydantic.v1 import BaseModel, Field
 
+from constantes import DEFAULT_EMBEDDING_MODEL, FAISS_DB_PATH
+
 
 class ReturnRetrieveArgs(BaseModel):
     query: str = Field(
@@ -22,8 +24,11 @@ class ReturnRetrieveArgs(BaseModel):
 def retrieve(query: str, k: Optional[int] = 4):
     '''Recupera documentos relevantes utilizando Max-Marginal-Relevance a partir de uma query fornecida. Retorna os
     documentos mais pertinentes e suas metadatas como uma string formatada.'''
-    vectorstore = FAISS.load_local('rag/faiss_bd', OpenAIEmbeddings(model='text-embedding-3-small'),
-                                   allow_dangerous_deserialization=True)
+    vectorstore = FAISS.load_local(
+        FAISS_DB_PATH,
+        OpenAIEmbeddings(model=DEFAULT_EMBEDDING_MODEL),
+        allow_dangerous_deserialization=True
+    )
     retrieved_docs = vectorstore.max_marginal_relevance_search(query=query, k=k, fetch_k=10)
     serialized = "\n\n".join(
         f"Source: {doc.metadata}\n" f"Content: {doc.page_content}"
