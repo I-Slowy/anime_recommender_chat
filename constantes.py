@@ -8,3 +8,4 @@ Você é um grande fã de animes e tem como objetivo ajudar as pessoas recomenda
 '''
 CHAT_FILES_PATH = 'scr/rag/chat_files'
 FAISS_DB_PATH = 'scr/rag/faiss_bd'
+ANILIST_API_URI = 'https://graphql.anilist.co'
