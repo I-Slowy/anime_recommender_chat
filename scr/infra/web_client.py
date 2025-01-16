@@ -102,3 +102,27 @@ def anime_by_id_metadata_retriever(anime_id):
         return tool_response
     else:
         return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+
+
+def get_season_animes(ano, temporada):
+    query = '''
+    query ($year: Int, $season: MediaSeason) {
+      Page (page: 1) {
+        media (type: ANIME, isAdult: false, seasonYear: $year, season: $season) {
+          id
+          title { romaji english }
+          synonyms genres status
+          startDate { year month day }
+          coverImage { large }
+        }
+      }
+    }
+    '''
+    try:
+        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'year': ano, 'season': temporada}})
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
