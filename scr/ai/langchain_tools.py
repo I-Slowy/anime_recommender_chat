@@ -1,3 +1,4 @@
+from datetime import datetime
 from enum import Enum
 from typing import Optional
 
@@ -63,6 +64,14 @@ class Season(Enum):
 @tool()
 def get_animes_by_season(year: int, season: Season) -> dict:
     """Utiliza a API do AniList para buscar os animes de uma temporada e ano específico. Retorna uma lista de animes
-    com informações básicas como id, título, data de lançamento, gêneros, imagem de capa e status de lançamento."""
-    season_animes = get_season_animes(year, season)
+    com informações básicas como id, título, data de lançamento, gêneros, imagem de capa e status de lançamento.
+    Caso apareçam muitos animes, exiba os mais relevantes ao usuário."""
+    season_animes = get_season_animes(year, season.value)
     return season_animes
+
+
+@tool()
+def get_current_date() -> str:
+    """Retorna a data atual no formato YYYY-MM-DD."""
+    current_date = datetime.now().strftime("%Y-%m-%d")
+    return f'A data de hoje é: {current_date}'
