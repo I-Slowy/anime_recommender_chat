@@ -6,19 +6,20 @@ from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 
 from constantes import PROMPT, DEFAULT_LLM_MODEL
-from scr.ai.langchain_tools import mmr_retriever
+from scr.ai.langchain_tools import mmr_retriever, anime_searcher, get_anime_by_id, get_animes_by_season, get_current_date
 
 
 def load_agent(pool):
     llm_model = ChatOpenAI(model_name=DEFAULT_LLM_MODEL)
-    tools = [mmr_retriever]
+    tools = [get_current_date, anime_searcher, get_animes_by_season, get_anime_by_id, mmr_retriever]
     checkpointer = PostgresSaver(pool)
     checkpointer.setup()
     agent = create_react_agent(
         model=llm_model,
         tools=tools,
         state_modifier=PROMPT,
-        checkpointer=checkpointer
+        checkpointer=checkpointer,
+        debug=False
     )
     return agent
 

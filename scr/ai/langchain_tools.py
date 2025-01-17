@@ -1,11 +1,12 @@
+from datetime import datetime
+from enum import Enum
 from typing import Optional
 
-from langchain_community.vectorstores import FAISS
 from langchain_core.tools import tool
-from langchain_openai import OpenAIEmbeddings
 from pydantic.v1 import BaseModel, Field
 
-from constantes import DEFAULT_EMBEDDING_MODEL, FAISS_DB_PATH
+from scr.infra.infra_vector_db import mmr_search
+from scr.infra.web_client import anime_search_metadata_retriever, anime_by_id_metadata_retriever, get_season_animes
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -28,14 +29,49 @@ class MmrRetrieverArgs(BaseModel):
 def mmr_retriever(query: str, k: Optional[int] = 5, fetch_k: Optional[int] = 20) -> str:
     """Recupera documentos relevantes utilizando Max-Marginal-Relevance a partir de uma query fornecida. Retorna os
     documentos mais relevantes e seus metadados como uma string formatada."""
-    vectorstore = FAISS.load_local(
-        FAISS_DB_PATH,
-        OpenAIEmbeddings(model=DEFAULT_EMBEDDING_MODEL),
-        allow_dangerous_deserialization=True
-    )
-    retrieved_docs = vectorstore.max_marginal_relevance_search(query=query, k=k, fetch_k=fetch_k)
-    serialized_response = "\n\n".join(
-        f"Source: {doc.metadata}\n" f"Content: {doc.page_content}"
-        for doc in retrieved_docs
-    )
-    return serialized_response
+    result = mmr_search(query, k, fetch_k)
+    return result
+
+
+@tool()
+def anime_searcher(anime_title: str) -> dict:
+    """Utiliza a API do AniList para buscar dados relevantes de um anime a partir de seu título. Retorna informações
+    detalhadas como sinopse, data de lançamento, gêneros, trailer, links de streaming, número de episódios, imagem de capa,
+    status de lançamento, score, formato de lançamento, links oficiais, animes relacionados, id e URL do AniList.
+    Se o anime retornado não é exatamente o que você queria buscar, mas ele está no campo 'relations', use o ID para
+    buscar o anime usando a tool anime_by_id. Se não estiver no campo 'relations', tente ser mais específico no título
+    e realizar a busca novamente."""
+    anime_data = anime_search_metadata_retriever(anime_title)
+    return anime_data
+
+
+@tool()
+def get_anime_by_id(anime_id: int) -> dict:
+    """Utiliza a API do AniList para buscar dados relevantes de um anime a partir de seu ID. Retorna informações
+    detalhadas como sinopse, data de lançamento, gêneros, trailer, links de streaming, número de episódios, imagem de capa,
+    status de lançamento, score, formato de lançamento, links oficiais, animes relacionados, id e URL do AniList."""
+    anime_data = anime_by_id_metadata_retriever(anime_id)
+    return anime_data
+
+
+class Season(Enum):
+    WINTER = "WINTER"
+    SPRING = "SPRING"
+    SUMMER = "SUMMER"
+    FALL = "FALL"
+
+
+@tool()
+def get_animes_by_season(year: int, season: Season) -> dict:
+    """Utiliza a API do AniList para buscar os animes de uma temporada e ano específico. Retorna uma lista de animes
+    com informações básicas como id, título, data de lançamento, gêneros, imagem de capa e status de lançamento.
+    Caso apareçam muitos animes, exiba os mais relevantes ao usuário."""
+    season_animes = get_season_animes(year, season.value)
+    return season_animes
+
+
+@tool()
+def get_current_date() -> str:
+    """Retorna a data atual no formato YYYY-MM-DD."""
+    current_date = datetime.now().strftime("%Y-%m-%d")
+    return f'A data de hoje é: {current_date}'
