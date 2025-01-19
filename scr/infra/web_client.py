@@ -135,12 +135,12 @@ def convert_unix_to_utc3(unix_timestamp):
     return dt_utc3
 
 
-def get_next_episodes(ano, temporada):
+def get_next_episodes(ano, temporada, cover_size='large'):
     query = '''
     query ($year: Int, $season: MediaSeason) {
       Page (page: 1) {
         media (type: ANIME, isAdult: false, seasonYear: $year, season: $season) {
-          coverImage { large }
+          coverImage { ${cover_size} }
           nextAiringEpisode	{ airingAt }
           title { romaji, english }
         }  
@@ -148,7 +148,8 @@ def get_next_episodes(ano, temporada):
     }  
     '''
     try:
-        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'year': ano, 'season': temporada}})
+        response = requests.post(url=ANILIST_API_URI, json={'query': query.replace('${cover_size}', cover_size),
+                                                            'variables': {'year': ano, 'season': temporada}})
         if response.status_code == 200:
             data = response.json()
             tool_response = []
