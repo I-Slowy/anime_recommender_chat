@@ -98,7 +98,6 @@ def anime_by_id_metadata_retriever(anime_id):
         else:
             tool_response['coverImage'] = media['coverImage']
         tool_response['siteUrl'] = media['siteUrl']
-        print(tool_response)
         return tool_response
     else:
         return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
