@@ -60,8 +60,8 @@ def generate_html(data):
             .calendar {
                 flex: 1;
                 max-width: 900%; /* Maximize width for better responsiveness */
-                background-color: var(--container-background);
-                border: 1px solid var(--container-border);
+                background-color: #444;
+                # border: 1px solid #555;
                 box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
                 border-radius: 8px;
                 overflow: hidden;
@@ -69,7 +69,7 @@ def generate_html(data):
             .calendar-header {
                 background-color: #ab1a34;
                 color: white;
-                padding: 6px 0;
+                # padding: 6px 0;
                 font-size: 28px;
                 text-align: center;
                 position: relative;
@@ -78,11 +78,11 @@ def generate_html(data):
                 display: grid;
     """
     html_content += f"""
-                grid-template-columns: 46px repeat({number_of_columns}, 1fr);
+                grid-template-columns: 44px repeat({number_of_columns}, 1fr);
     """
     html_content += """
                 grid-gap: 1px;
-                background-color: #555; /* Cor de fundo */
+                background-color: #555;
             }
             .calendar-week {
                 background: #ab1a34;
@@ -99,14 +99,13 @@ def generate_html(data):
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                background: var(--day-background);
-                background: #444; /* Cor de fundo para o dia */
-                padding: 10px;
+                background: #444;
+                padding: 4px;
                 min-height: 100px; /* Minimum height for better visibility */
                 # border: 1px solid #777; /* Borda de separação */
             }
             .weekend {
-                background: #666; /* Cor de fundo para finais de semana */
+                background: #666;
             }
             .calendar-day img {
                 max-width: 100%; /* Responsive images within the cells */
