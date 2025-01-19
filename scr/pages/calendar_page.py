@@ -17,10 +17,28 @@ def count_most_frequent_weekday(data):
     return weekday_counts
 
 
+def generate_day_html(data, day, empty_columns):
+    html_content = ""
+    if day == 'Saturday' or day == 'Sunday':
+        html_class = "calendar-day weekend"
+    else:
+        html_class = "calendar-day"
+    for item in data:
+        if item['dayOfWeek'] == day:
+            image_url = item['coverImage']['extraLarge']
+            html_content += f"""<div class="{html_class}">
+                            <img src="{image_url}" alt="Thumb">
+                        </div>"""
+    for _ in range(empty_columns):
+        html_content += f"""                            <div class="{html_class}"></div>"""
+    return html_content
+
+
 def generate_html(data):
     weekday_counts = count_most_frequent_weekday(data)
     most_common_day, most_common_count = weekday_counts.most_common(1)[0]
     number_of_columns = most_common_count
+
     html_content = """
     <head>
         <meta charset="UTF-8">
@@ -29,19 +47,16 @@ def generate_html(data):
                 background-color: #333;
                 color: #ccc;
             }
-
             .light-mode {
                 background-color: #ddd;
                 color: #333;
             }
-
             .calendar-container {
                 display: flex;
                 overflow-x: auto;
                 gap: 20px;
                 padding-bottom: 20px;
             }
-
             .calendar {
                 flex: 1;
                 max-width: 900%; /* Maximize width for better responsiveness */
@@ -51,7 +66,6 @@ def generate_html(data):
                 border-radius: 8px;
                 overflow: hidden;
             }
-    
             .calendar-header {
                 background-color: #ab1a34;
                 color: white;
@@ -60,7 +74,6 @@ def generate_html(data):
                 text-align: center;
                 position: relative;
             }
-    
             .calendar-body {
                 display: grid;
     """
@@ -71,7 +84,6 @@ def generate_html(data):
                 grid-gap: 1px;
                 background-color: #555; /* Cor de fundo */
             }
-    
             .calendar-week {
                 background: #ab1a34;
                 color: white;
@@ -83,7 +95,6 @@ def generate_html(data):
                 align-items: center;
                 justify-content: center;
             }
-    
             .calendar-day {
                 display: flex;
                 justify-content: center;
@@ -94,11 +105,9 @@ def generate_html(data):
                 min-height: 100px; /* Minimum height for better visibility */
                 # border: 1px solid #777; /* Borda de separação */
             }
-    
             .weekend {
                 background: #666; /* Cor de fundo para finais de semana */
             }
-
             .calendar-day img {
                 max-width: 100%; /* Responsive images within the cells */
                 height: auto; /* Maintain aspect ratio */
@@ -110,87 +119,19 @@ def generate_html(data):
     <body class="dark-mode">
     <div class="calendar-container">
         <div class="calendar">
-            <div class="calendar-header">
-                🍁 Outono 2024 🍁
-            </div>
+            <div class="calendar-header">🍁 Outono 2024 🍁</div>
             <div class="calendar-body">
-                <div class="calendar-week">Dom</div>
-    """
-    for item in data:
-        if item['dayOfWeek'] == 'Sunday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day weekend">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Sunday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day weekend"></div>"""
-    html_content += """                <div class="calendar-week">Seg</div>"""
-    for item in data:
-        if item['dayOfWeek'] == 'Monday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Monday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day"></div>"""
-    html_content += """                <div class="calendar-week">Ter</div>"""
-    for item in data:
-        if item['dayOfWeek'] == 'Tuesday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Tuesday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day"></div>"""
-    html_content += """                <div class="calendar-week">Qua</div>"""
-    for item in data:
-        if item['dayOfWeek'] == 'Wednesday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Wednesday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day"></div>"""
-    html_content += """                <div class="calendar-week">Qui</div>"""
-    for item in data:
-        if item['dayOfWeek'] == 'Thursday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Thursday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day"></div>"""
-    html_content += """                <div class="calendar-week">Sex</div>"""
-    for item in data:
-        if item['dayOfWeek'] == 'Friday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Friday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day"></div>"""
-    html_content += """                <div class="calendar-week">Sáb</div>"""
-    for item in data:
-        if item['dayOfWeek'] == 'Saturday':
-            image_url = item['coverImage']['extraLarge']
-            html_content += f"""<div class="calendar-day weekend">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
-    empty_columns = number_of_columns - weekday_counts['Saturday']
-    for _ in range(empty_columns):
-        html_content += """                            <div class="calendar-day weekend"></div>"""
-    html_content += """
-                </div>
+                <div class="calendar-week">Dom</div>""" + generate_day_html(data, 'Sunday', number_of_columns - weekday_counts['Sunday']) + """
+                <div class="calendar-week">Seg</div>""" + generate_day_html(data, 'Monday', number_of_columns - weekday_counts['Monday']) + """
+                <div class="calendar-week">Ter</div>""" + generate_day_html(data, 'Tuesday', number_of_columns - weekday_counts['Tuesday']) + """
+                <div class="calendar-week">Qua</div>""" + generate_day_html(data, 'Wednesday', number_of_columns - weekday_counts['Wednesday']) + """
+                <div class="calendar-week">Qui</div>""" + generate_day_html(data, 'Thursday', number_of_columns - weekday_counts['Thursday']) + """
+                <div class="calendar-week">Sex</div>""" + generate_day_html(data, 'Friday', number_of_columns - weekday_counts['Friday']) + """
+                <div class="calendar-week">Sáb</div>""" + generate_day_html(data, 'Saturday', number_of_columns - weekday_counts['Saturday']) + """
             </div>
         </div>
-        </body>
-        </html>
+    </div>
+    </body>
     """
     return html_content
 
