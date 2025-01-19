@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import requests
 
 from constantes import ANILIST_API_URI
@@ -121,6 +123,47 @@ def get_season_animes(ano, temporada):
         response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'year': ano, 'season': temporada}})
         if response.status_code == 200:
             return response.json()
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
+
+
+def convert_unix_to_utc3(unix_timestamp):
+    dt = datetime.fromtimestamp(unix_timestamp, tz=timezone.utc)
+    dt_utc3 = dt.astimezone(timezone(timedelta(hours=-3)))
+    return dt_utc3
+
+
+def get_next_episodes(ano, temporada):
+    query = '''
+    query ($year: Int, $season: MediaSeason) {
+      Page (page: 1) {
+        media (type: ANIME, isAdult: false, seasonYear: $year, season: $season) {
+          coverImage { large }
+          nextAiringEpisode	{ airingAt }
+          title { romaji, english }
+        }  
+      }  
+    }  
+    '''
+    try:
+        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'year': ano, 'season': temporada}})
+        if response.status_code == 200:
+            data = response.json()
+            tool_response = []
+            for media in data['data']['Page']['media']:
+                if media['nextAiringEpisode'] is not None:
+                    next_ep_date = convert_unix_to_utc3(media['nextAiringEpisode']['airingAt'])
+                else:
+                    next_ep_date = 'Sem data de lançamento'
+                anime_info = {
+                    'coverImage': media['coverImage'],
+                    'nextAiringEpisode': next_ep_date,
+                    'titles': media['title']
+                }
+                tool_response.append(anime_info)
+            return tool_response
         else:
             return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
     except Exception as e:
