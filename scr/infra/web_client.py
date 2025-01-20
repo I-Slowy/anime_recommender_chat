@@ -143,6 +143,7 @@ def get_next_episodes(ano, temporada, cover_size='large'):
           coverImage { ${cover_size} }
           nextAiringEpisode	{ airingAt }
           title { romaji, english }
+          siteUrl
         }  
       }  
     }  
@@ -161,7 +162,8 @@ def get_next_episodes(ano, temporada, cover_size='large'):
                 anime_info = {
                     'coverImage': media['coverImage'],
                     'nextAiringEpisode': next_ep_date,
-                    'titles': media['title']
+                    'titles': media['title'],
+                    'siteUrl': media['siteUrl']
                 }
                 tool_response.append(anime_info)
             return tool_response

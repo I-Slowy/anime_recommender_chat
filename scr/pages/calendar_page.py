@@ -170,3 +170,8 @@ data = get_next_episodes(date.today().year, current_season, 'extraLarge')
 data = add_week_day(data)
 html_content = generate_html(data, current_season)
 st.markdown(html_content, unsafe_allow_html=True)
+no_date_animes = [item for item in data if item['nextAiringEpisode'] == 'Sem data de lançamento']
+if no_date_animes:
+    st.markdown("### Animes sem data de lançamento:")
+    for anime in no_date_animes:
+        st.markdown(f"[{anime['titles']['romaji']}]({anime['siteUrl']})")
