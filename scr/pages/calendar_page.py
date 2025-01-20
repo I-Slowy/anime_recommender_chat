@@ -5,6 +5,18 @@ from collections import Counter
 from scr.infra.web_client import get_next_episodes
 
 
+def get_current_season():
+    current_month = date.today().month
+    if current_month in [1, 2, 3]:
+        return 'WINTER'
+    elif current_month in [4, 5, 6]:
+        return 'SPRING'
+    elif current_month in [7, 8, 9]:
+        return 'SUMMER'
+    else:
+        return 'FALL'
+
+
 def add_week_day(data):
     for item in data:
         item['dayOfWeek'] = item['nextAiringEpisode'].strftime('%A') if isinstance(item['nextAiringEpisode'], date) else 'Sem data de lançamento'
@@ -34,10 +46,22 @@ def generate_day_html(data, day, empty_columns):
     return html_content
 
 
-def generate_html(data):
+def generate_html(data, current_season):
     weekday_counts = count_most_frequent_weekday(data)
     most_common_day, most_common_count = weekday_counts.most_common(1)[0]
     number_of_columns = most_common_count
+    if current_season == 'WINTER':
+        season = f'❄️ Inverno {date.today().year} ❄️'
+        season_theme = '#4682B4'
+    elif current_season == 'SPRING':
+        season = f'🌸 Primavera {date.today().year} 🌸'
+        season_theme = '#4CAF50'
+    elif current_season == 'SUMMER':
+        season = f'☀️️ Verão {date.today().year} ☀️️'
+        season_theme = '#FFC107'
+    else:
+        season = f'🍁 Outono {date.today().year} 🍁'
+        season_theme = '#ab1a34'
 
     html_content = """
     <head>
@@ -67,7 +91,9 @@ def generate_html(data):
                 overflow: hidden;
             }
             .calendar-header {
-                background-color: #ab1a34;
+    """
+    html_content += f"""                background-color: {season_theme};"""
+    html_content += """
                 color: white;
                 # padding: 6px 0;
                 font-size: 28px;
@@ -85,7 +111,9 @@ def generate_html(data):
                 background-color: #555;
             }
             .calendar-week {
-                background: #ab1a34;
+    """
+    html_content += f"""                background: {season_theme};"""
+    html_content += """
                 color: white;
                 font-weight: bold;
                 font-size: 18px;
@@ -104,21 +132,23 @@ def generate_html(data):
                 min-height: 100px; /* Minimum height for better visibility */
                 # border: 1px solid #777; /* Borda de separação */
             }
-            .weekend {
-                background: #666;
-            }
             .calendar-day img {
                 max-width: 100%; /* Responsive images within the cells */
                 height: auto; /* Maintain aspect ratio */
                 display: block; /* Block display for better spacing */
                 margin: 0 auto; /* Center the images */
             }
+            .weekend {
+                background: #666;
+            }
         </style>
     </head>
     <body class="dark-mode">
     <div class="calendar-container">
         <div class="calendar">
-            <div class="calendar-header">🍁 Outono 2024 🍁</div>
+        """
+    html_content += f"""<div class="calendar-header">{season}</div>"""
+    html_content += """
             <div class="calendar-body">
                 <div class="calendar-week">Dom</div>""" + generate_day_html(data, 'Sunday', number_of_columns - weekday_counts['Sunday']) + """
                 <div class="calendar-week">Seg</div>""" + generate_day_html(data, 'Monday', number_of_columns - weekday_counts['Monday']) + """
@@ -135,7 +165,8 @@ def generate_html(data):
     return html_content
 
 
-data = get_next_episodes(2025, 'WINTER', 'extraLarge')
+current_season = get_current_season()
+data = get_next_episodes(date.today().year, current_season, 'extraLarge')
 data = add_week_day(data)
-html_content = generate_html(data)
+html_content = generate_html(data, current_season)
 st.markdown(html_content, unsafe_allow_html=True)
