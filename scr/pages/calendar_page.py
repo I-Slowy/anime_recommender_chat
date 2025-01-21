@@ -38,9 +38,12 @@ def generate_day_html(data, day, empty_columns):
     for item in data:
         if item['dayOfWeek'] == day:
             image_url = item['coverImage']['extraLarge']
+            anime_title = item['titles']['romaji']
             html_content += f"""<div class="{html_class}">
-                            <img src="{image_url}" alt="Thumb">
-                        </div>"""
+                <a href="/?anime_name={anime_title}" target="_self">
+                    <img src="{image_url}" alt="Thumb" title="{anime_title}">
+                </a>
+            </div>"""
     for _ in range(empty_columns):
         html_content += f"""                            <div class="{html_class}"></div>"""
     return html_content
