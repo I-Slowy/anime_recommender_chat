@@ -233,3 +233,32 @@ def get_anime_staff_by_media_id(anime_id):
             return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
     except Exception as e:
         return {'Error: ': f'{e}'}
+
+def get_anime_studios_by_media_id(anime_id):
+    query = '''
+    query ($id: Int) {
+      Media (id: $id, type: ANIME) {
+        studios {
+          nodes {
+            id name isAnimationStudio
+            media {
+              nodes {
+                id
+                title { romaji english
+                }
+                type
+              }
+            }
+          }
+        }
+      }
+    }
+    '''
+    response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'id': anime_id}})
+    try:
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
