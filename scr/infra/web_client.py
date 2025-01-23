@@ -120,7 +120,8 @@ def get_season_animes(ano, temporada):
     }
     '''
     try:
-        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'year': ano, 'season': temporada}})
+        response = requests.post(url=ANILIST_API_URI,
+                                 json={'query': query, 'variables': {'year': ano, 'season': temporada}})
         if response.status_code == 200:
             return response.json()
         else:
@@ -172,7 +173,8 @@ def get_next_episodes(ano, temporada, cover_size='large'):
     except Exception as e:
         return {'Error: ': f'{e}'}
 
-def character_search(character_name):
+
+def character_search_retriever(character_name):
     query = '''
     query ($search: String) {
       Page (page: 1, perPage: 1) {

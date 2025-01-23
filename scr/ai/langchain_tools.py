@@ -6,7 +6,8 @@ from langchain_core.tools import tool
 from pydantic.v1 import BaseModel, Field
 
 from scr.infra.infra_vector_db import mmr_search
-from scr.infra.web_client import anime_search_metadata_retriever, anime_by_id_metadata_retriever, get_season_animes
+from scr.infra.web_client import anime_search_metadata_retriever, anime_by_id_metadata_retriever, get_season_animes, \
+    character_search_retriever
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -43,6 +44,15 @@ def anime_searcher(anime_title: str) -> dict:
     e realizar a busca novamente."""
     anime_data = anime_search_metadata_retriever(anime_title)
     return anime_data
+
+
+@tool()
+def character_searcher(character_name: str) -> dict:
+    """Utiliza a API do AniList para buscar dados relevantes de um personagem a partir de seu nome. Retorna informações
+    detalhadas como nome completo, nomes alternativos, gênero, idade, data de nascimento/aniversário, tipo sanguíneo,
+    descrição, imagem do personagem, animes e mangás em que aparece, id e URL do AniList."""
+    character_data = character_search_retriever(character_name)
+    return character_data
 
 
 @tool()
