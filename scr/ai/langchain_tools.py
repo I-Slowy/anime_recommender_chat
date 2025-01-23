@@ -97,6 +97,19 @@ def get_anime_studios(anime_id: int) -> dict:
 
 
 @tool()
+def get_anime_recommendations(anime_id: int) -> dict:
+    """Utiliza a API do AniList para buscar recomendações de um anime específico. Retorna uma lista de
+    recomendações com informações básicas como id, título, gêneros e imagem de capa.
+    Caso haja muitos animes, exiba primeiramente as recomendações mais relevantes, e caso o usuário já as tenha
+    assistido, exiba mais recomendações.
+    Dica: Você pode perguntar ao usuário quais gêneros e elementos ele mais gostou do anime do qual pediu recomendações,
+    e retornar recomendações mais precisas e assertivas.
+    Se o usuário se mostrar interessado em um anime específico, utilize o ID para buscar mais informações sobre ele."""
+    recommendations_data = get_anime_by_media_id(anime_id)
+    return recommendations_data
+
+
+@tool()
 def get_current_date() -> str:
     """Retorna a data atual no formato YYYY-MM-DD."""
     current_date = datetime.now().strftime("%Y-%m-%d")
