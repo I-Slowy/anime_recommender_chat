@@ -8,7 +8,7 @@ from pydantic.v1 import BaseModel, Field
 from scr.infra.infra_vector_db import mmr_search
 from scr.infra.anilist_web_client import anilist_anime_search, get_anime_by_media_id, get_season_animes, \
     anilist_character_search, get_anime_staff_by_media_id, get_anime_studios_by_media_id, \
-    get_anime_recommendation_by_media_id
+    get_anime_recommendation_by_media_id, get_anime_reviews_by_media_id
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -108,6 +108,15 @@ def get_anime_recommendations(anime_id: int) -> dict:
     Se o usuário se mostrar interessado em um anime específico, utilize o ID para buscar mais informações sobre ele."""
     recommendations_data = get_anime_recommendation_by_media_id(anime_id)
     return recommendations_data
+
+
+@tool()
+def get_anime_reviews(anime_id: int) -> dict:
+    """Utiliza a API do AniList para buscar resumos de reviews de um anime específico. Retorna uma lista de resumos
+    acompanhados de informações como id, rating e score.
+    Se quiser obter alguma review completa, utilize a tool get_anime_review_by_id."""
+    reviews_data = get_anime_reviews_by_media_id(anime_id)
+    return reviews_data
 
 
 @tool()
