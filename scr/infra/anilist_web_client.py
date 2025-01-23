@@ -208,3 +208,28 @@ def get_next_episodes(ano, temporada, cover_size='large'):
             return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
     except Exception as e:
         return {'Error: ': f'{e}'}
+
+def get_anime_staff_by_media_id(anime_id):
+    query = '''
+    query ($id: Int) {
+      Media (id: $id, type: ANIME) {
+        staff {
+          nodes {
+            id
+            name { full native }
+            gender languageV2
+            image { medium }
+            primaryOccupations
+          }
+        }
+      }
+    }
+    '''
+    response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'id': anime_id}})
+    try:
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
