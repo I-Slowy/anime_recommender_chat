@@ -75,7 +75,7 @@ class Season(Enum):
 def get_animes_by_season(year: int, season: Season) -> dict:
     """Utiliza a API do AniList para buscar os animes de uma temporada e ano específico. Retorna uma lista de animes
     com informações básicas como id, título, data de lançamento, gêneros, imagem de capa e status de lançamento.
-    Caso apareçam muitos animes, exiba os mais relevantes ao usuário."""
+    Caso apareçam muitos animes, exiba os mais famosos e esperados da temporada ao usuário."""
     season_animes = get_season_animes(year, season.value)
     return season_animes
 
