@@ -7,7 +7,8 @@ from pydantic.v1 import BaseModel, Field
 
 from scr.infra.infra_vector_db import mmr_search
 from scr.infra.anilist_web_client import anilist_anime_search, get_anime_by_media_id, get_season_animes, \
-    anilist_character_search, get_anime_staff_by_media_id, get_anime_studios_by_media_id
+    anilist_character_search, get_anime_staff_by_media_id, get_anime_studios_by_media_id, \
+    get_anime_recommendation_by_media_id
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -94,6 +95,19 @@ def get_anime_studios(anime_id: int) -> dict:
     Retorna uma lista de estúdios com informações como nome, id, e outros animes que participou."""
     studios_data = get_anime_studios_by_media_id(anime_id)
     return studios_data
+
+
+@tool()
+def get_anime_recommendations(anime_id: int) -> dict:
+    """Utiliza a API do AniList para buscar recomendações de um anime específico. Retorna uma lista de
+    recomendações com informações básicas como id, título, gêneros e imagem de capa.
+    Caso haja muitos animes, exiba primeiramente as recomendações mais relevantes, e caso o usuário já as tenha
+    assistido, ou demonstrar uma reação negativa, pergunte ao usuário de quais gêneros e elementos ele mais gostou do
+    anime do qual pediu recomendações, e com base nisso exiba recomendações mais precisas, assertivas e customizadas
+    para o usuário.
+    Se o usuário se mostrar interessado em um anime específico, utilize o ID para buscar mais informações sobre ele."""
+    recommendations_data = get_anime_recommendation_by_media_id(anime_id)
+    return recommendations_data
 
 
 @tool()

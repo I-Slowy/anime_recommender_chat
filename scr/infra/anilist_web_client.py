@@ -262,3 +262,41 @@ def get_anime_studios_by_media_id(anime_id):
             return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
     except Exception as e:
         return {'Error: ': f'{e}'}
+
+
+def get_anime_recommendation_by_media_id(anime_id):
+    query = '''
+    query ($id: Int) {
+      Media (id: $id, type: ANIME) {
+        recommendations {
+          nodes {
+            rating
+            mediaRecommendation {
+              id
+              title { romaji english }
+              type genres
+              coverImage { large }
+            }
+          }
+        }
+      }
+    }
+    '''
+    response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'id': anime_id}})
+    try:
+        if response.status_code == 200:
+            data = response.json()
+            tool_response = []
+            for recommendation in data['data']['Media']['recommendations']['nodes']:
+                if recommendation['rating'] >= 3:
+                    recomendacao = {
+                        'rating': recommendation['rating'],
+                        'mediaRecommendation': recommendation['mediaRecommendation']
+                    }
+                    tool_response.append(recomendacao)
+                    tool_response.sort(key=lambda x: x['rating'], reverse=True)
+            return tool_response
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
