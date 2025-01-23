@@ -308,7 +308,7 @@ def get_anime_reviews_by_media_id(anime_id):
     query = '''
     query ($id: Int) {
       Media (id: $id, type: ANIME) {
-        reviews (page: 1, perPage: 10, sort: RATING_DESC) {
+        reviews (page: 1, perPage: 15, sort: RATING_DESC) {
           nodes { id rating score summary }
         }
       }
