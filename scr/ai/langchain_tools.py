@@ -7,7 +7,7 @@ from pydantic.v1 import BaseModel, Field
 
 from scr.infra.infra_vector_db import mmr_search
 from scr.infra.anilist_web_client import anilist_anime_search, get_anime_by_media_id, get_season_animes, \
-    anilist_character_search
+    anilist_character_search, get_anime_staff_by_media_id
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -78,6 +78,14 @@ def get_animes_by_season(year: int, season: Season) -> dict:
     Caso apareçam muitos animes, exiba os mais famosos e esperados da temporada ao usuário."""
     season_animes = get_season_animes(year, season.value)
     return season_animes
+
+
+@tool()
+def get_anime_staff(anime_id: int) -> dict:
+    """Utiliza a API do AniList para buscar os membros da equipe de um anime a partir de seu ID. Retorna uma lista de
+    membros da equipe com informações como nome, imagem e função."""
+    staff_data = get_anime_staff_by_media_id(anime_id)
+    return staff_data
 
 
 @tool()
