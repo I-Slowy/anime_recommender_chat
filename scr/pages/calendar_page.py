@@ -2,7 +2,7 @@ import streamlit as st
 from datetime import date
 from collections import Counter
 
-from scr.infra.web_client import get_next_episodes
+from scr.infra.anilist_web_client import get_next_episodes
 
 
 def get_current_season():

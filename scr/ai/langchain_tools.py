@@ -6,7 +6,8 @@ from langchain_core.tools import tool
 from pydantic.v1 import BaseModel, Field
 
 from scr.infra.infra_vector_db import mmr_search
-from scr.infra.web_client import anime_search_metadata_retriever, anime_by_id_metadata_retriever, get_season_animes
+from scr.infra.anilist_web_client import anilist_anime_search, get_anime_by_media_id, get_season_animes, \
+    anilist_character_search
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -41,8 +42,17 @@ def anime_searcher(anime_title: str) -> dict:
     Se o anime retornado não é exatamente o que você queria buscar, mas ele está no campo 'relations', use o ID para
     buscar o anime usando a tool anime_by_id. Se não estiver no campo 'relations', tente ser mais específico no título
     e realizar a busca novamente."""
-    anime_data = anime_search_metadata_retriever(anime_title)
+    anime_data = anilist_anime_search(anime_title)
     return anime_data
+
+
+@tool()
+def character_searcher(character_name: str) -> dict:
+    """Utiliza a API do AniList para buscar dados relevantes de um personagem a partir de seu nome. Retorna informações
+    detalhadas como nome completo, nomes alternativos, gênero, idade, data de nascimento/aniversário, tipo sanguíneo,
+    descrição, imagem do personagem, animes e mangás em que aparece, id e URL do AniList."""
+    character_data = anilist_character_search(character_name)
+    return character_data
 
 
 @tool()
@@ -50,7 +60,7 @@ def get_anime_by_id(anime_id: int) -> dict:
     """Utiliza a API do AniList para buscar dados relevantes de um anime a partir de seu ID. Retorna informações
     detalhadas como sinopse, data de lançamento, gêneros, trailer, links de streaming, número de episódios, imagem de capa,
     status de lançamento, score, formato de lançamento, links oficiais, animes relacionados, id e URL do AniList."""
-    anime_data = anime_by_id_metadata_retriever(anime_id)
+    anime_data = get_anime_by_media_id(anime_id)
     return anime_data
 
 
@@ -65,7 +75,7 @@ class Season(Enum):
 def get_animes_by_season(year: int, season: Season) -> dict:
     """Utiliza a API do AniList para buscar os animes de uma temporada e ano específico. Retorna uma lista de animes
     com informações básicas como id, título, data de lançamento, gêneros, imagem de capa e status de lançamento.
-    Caso apareçam muitos animes, exiba os mais relevantes ao usuário."""
+    Caso apareçam muitos animes, exiba os mais famosos e esperados da temporada ao usuário."""
     season_animes = get_season_animes(year, season.value)
     return season_animes
 

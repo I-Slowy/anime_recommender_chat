@@ -5,17 +5,22 @@ import requests
 from constantes import ANILIST_API_URI
 
 
-def anime_search_metadata_retriever(anime_title):
+def anilist_anime_search(anime_title):
     query = '''
     query ($search: String) {
       Page (page: 1, perPage: 1) {
         media(search: $search, type: ANIME) {
-          id title { romaji english native } synonyms meanScore format episodes status
-          startDate { year month day } description isAdult genres
+          id
+          title { romaji english native }
+          synonyms meanScore format episodes status
+          startDate { year month day }
+          description isAdult genres
           tags { name category rank }
           relations { nodes { id title { romaji english } } }
-          trailer { id site } externalLinks { site type url isDisabled }
-          coverImage { large } siteUrl
+          trailer { id site }
+          externalLinks { site type url isDisabled }
+          coverImage { large }
+          siteUrl
         }
       }
     }
@@ -56,16 +61,47 @@ def anime_search_metadata_retriever(anime_title):
         return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
 
 
-def anime_by_id_metadata_retriever(anime_id):
+def anilist_character_search(character_name):
+    query = '''
+    query ($search: String) {
+      Page (page: 1, perPage: 1) {
+        characters (search: $search) {
+          name { full native alternative }
+          gender age
+          dateOfBirth { day month year }
+          bloodType description
+          image { large }
+          siteUrl
+          media { nodes { id type title { romaji english } synonyms } }
+        }
+      }
+    }
+    '''
+    try:
+        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'search': character_name}})
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
+
+
+def get_anime_by_media_id(anime_id):
     query = '''
     query ($id: Int) {
       Media (id: $id, type: ANIME) {
-        id title { romaji english native } synonyms meanScore format episodes status
-        startDate { year month day } description isAdult genres
+        id
+        title { romaji english native }
+        synonyms meanScore format episodes status
+        startDate { year month day }
+        description isAdult genres
         tags { name category rank }
         relations { nodes { id title { romaji english } } }
-        trailer { id site } externalLinks { site type url isDisabled }
-        coverImage { large } siteUrl
+        trailer { id site }
+        externalLinks { site type url isDisabled }
+        coverImage { large }
+        siteUrl
       }
     }
     '''
@@ -120,7 +156,8 @@ def get_season_animes(ano, temporada):
     }
     '''
     try:
-        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'year': ano, 'season': temporada}})
+        response = requests.post(url=ANILIST_API_URI,
+                                 json={'query': query, 'variables': {'year': ano, 'season': temporada}})
         if response.status_code == 200:
             return response.json()
         else:
