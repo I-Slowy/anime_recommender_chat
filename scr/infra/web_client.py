@@ -171,3 +171,30 @@ def get_next_episodes(ano, temporada, cover_size='large'):
             return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
     except Exception as e:
         return {'Error: ': f'{e}'}
+
+def character_search(character_name):
+    query = '''
+    query ($search: String) {
+      Page (page: 1, perPage: 1) {
+        characters (search: $search) {
+          name { full native alternative }
+          gender
+          age
+          dateOfBirth { day month year }
+          bloodType
+          description
+          image { large }
+          siteUrl
+          media { nodes { id type title { romaji english } synonyms } }
+        }
+      }
+    }
+    '''
+    try:
+        response = requests.post(url=ANILIST_API_URI, json={'query': query, 'variables': {'search': character_name}})
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
+    except Exception as e:
+        return {'Error: ': f'{e}'}
