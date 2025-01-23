@@ -15,8 +15,9 @@ def main():
     pages = {
         "Páginas:": [
             st.Page("scr/pages/chat_page.py", icon='💬', title="Recommender Chat", default=True),
+            st.Page("scr/pages/character_identifier_page.py", icon='🕵️‍♂️', title="Quem é o personagem?"),
             st.Page("scr/pages/calendar_page.py", icon='📆', title="Season Calendar"),
-            st.Page("scr/pages/retriever_config.py", icon='📄', title="Retriever Config"),
+            st.Page("scr/pages/retriever_page.py", icon='📄', title="Retriever Config"),
         ]
     }
 
