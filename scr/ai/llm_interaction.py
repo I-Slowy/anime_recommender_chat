@@ -6,7 +6,8 @@ from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 
 from constantes import PROMPT, DEFAULT_LLM_MODEL
-from scr.ai.langchain_tools import mmr_retriever, anime_searcher, get_anime_by_id, get_animes_by_season, get_current_date
+from scr.ai.langchain_tools import mmr_retriever, anime_searcher, get_anime_by_id, get_animes_by_season, \
+    get_current_date
 
 
 def load_agent(pool):
@@ -28,7 +29,8 @@ def initialize_chat(agent, user_id, thread_id):
     message_id = str(uuid.uuid4())
     new_message_config = {"configurable": {"user_id": user_id, "thread_id": thread_id, "message_id": message_id}}
     chat = st.chat_message('ai')
-    chat.write_stream((chunk.content for chunk, metadata in agent.stream({"messages": ""}, new_message_config, stream_mode="messages")))
+    chat.write_stream((chunk.content for chunk, metadata in
+                       agent.stream({"messages": ""}, new_message_config, stream_mode="messages")))
 
 
 def load_messages(checkpointer, config):
@@ -62,3 +64,24 @@ def process_new_user_message(agent, user_input, user_id='1', thread_id='1'):
             if 'ToolMessage' not in str(type(chunk)) and chunk.content != ''
         )
     )
+
+
+def clear_chat_history(pool, thread_id='1'):
+    try:
+        with pool.connection() as conn:
+            with conn.cursor() as cursor:
+                # Start a transaction block
+                cursor.execute("BEGIN;")
+                delete_query_1 = "DELETE FROM checkpoint_blobs WHERE thread_id = %s"
+                delete_query_2 = "DELETE FROM checkpoint_writes WHERE thread_id = %s"
+                delete_query_3 = "DELETE FROM checkpoints WHERE thread_id = %s"
+                cursor.execute(delete_query_1, (thread_id,))
+                cursor.execute(delete_query_2, (thread_id,))
+                cursor.execute(delete_query_3, (thread_id,))
+                # Commit the transaction
+                cursor.execute("COMMIT;")
+                print(f"Deleted all references of thread_id: {thread_id}")
+    except Exception as e:
+        # Rollback the transaction in case of error
+        cursor.execute("ROLLBACK;")
+        print(f"Error deleting thread_id {thread_id}: {e}")
