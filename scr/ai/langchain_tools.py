@@ -113,8 +113,7 @@ def get_anime_recommendations(anime_id: int) -> dict:
 @tool()
 def get_anime_reviews(anime_id: int) -> dict:
     """Utiliza a API do AniList para buscar resumos de reviews de um anime específico. Retorna uma lista de resumos
-    acompanhados de informações como id, rating e score.
-    Se quiser obter alguma review completa, utilize a tool get_anime_review_by_id."""
+    acompanhados de informações como id, rating e score."""
     reviews_data = get_anime_reviews_by_media_id(anime_id)
     return reviews_data
 

@@ -246,8 +246,7 @@ def get_anime_studios_by_media_id(anime_id):
             media {
               nodes {
                 id
-                title { romaji english
-                }
+                title { romaji english }
                 type
               }
             }
