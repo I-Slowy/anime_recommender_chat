@@ -262,5 +262,3 @@ def get_anime_studios_by_media_id(anime_id):
             return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
     except Exception as e:
         return {'Error: ': f'{e}'}
-
-print(get_anime_studios_by_media_id(5114))
