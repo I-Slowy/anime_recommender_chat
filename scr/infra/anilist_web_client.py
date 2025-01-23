@@ -5,7 +5,7 @@ import requests
 from constantes import ANILIST_API_URI
 
 
-def anime_search_metadata_retriever(anime_title):
+def anilist_anime_search(anime_title):
     query = '''
     query ($search: String) {
       Page (page: 1, perPage: 1) {
@@ -56,7 +56,7 @@ def anime_search_metadata_retriever(anime_title):
         return {'Error: ': f'{response.status_code}: {response.headers} {response.text}'}
 
 
-def anime_by_id_metadata_retriever(anime_id):
+def get_anime_by_media_id(anime_id):
     query = '''
     query ($id: Int) {
       Media (id: $id, type: ANIME) {
@@ -174,7 +174,7 @@ def get_next_episodes(ano, temporada, cover_size='large'):
         return {'Error: ': f'{e}'}
 
 
-def character_search_retriever(character_name):
+def anilist_character_search(character_name):
     query = '''
     query ($search: String) {
       Page (page: 1, perPage: 1) {
