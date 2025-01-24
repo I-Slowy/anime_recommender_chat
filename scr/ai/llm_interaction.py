@@ -1,7 +1,9 @@
 import uuid
 
 import streamlit as st
+from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 
@@ -25,6 +27,28 @@ def load_agent(pool):
         debug=False
     )
     return agent
+
+
+def load_character_identifier_agent():
+    llm_model = ChatOpenAI(model_name=DEFAULT_LLM_MODEL)
+    tools = [get_current_date, character_searcher, anime_searcher, get_anime_by_id, get_anime_staff, get_anime_studios]
+    agent = create_react_agent(
+        model=llm_model,
+        tools=tools,
+        state_modifier="Você é um especialista em identificação de personagens de anime, seu papel é responder quem é o personagem da imagem.",
+        checkpointer=MemorySaver(),
+        debug=False
+    )
+    return agent
+
+
+def initialize_character_identifier_chat(agent, base64_image):
+    message_id = str(uuid.uuid4())
+    new_message_config = {"configurable": {"user_id": '1', "thread_id": '1', "message_id": message_id}}
+    messages = HumanMessage(content=[{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},},])
+    chat = st.chat_message('ai')
+    chat.write_stream((chunk.content for chunk, metadata in
+                       agent.stream({"messages": messages}, new_message_config, stream_mode="messages")))
 
 
 def initialize_chat(agent, user_id, thread_id):
