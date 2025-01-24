@@ -1,7 +1,6 @@
 import uuid
 
 import streamlit as st
-from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.prebuilt import create_react_agent
@@ -31,7 +30,7 @@ def load_agent(pool):
 
 def load_character_identifier_agent():
     llm_model = ChatOpenAI(model_name=DEFAULT_LLM_MODEL)
-    tools = [get_current_date, character_searcher, anime_searcher, get_anime_by_id, get_anime_staff, get_anime_studios]
+    tools = [get_current_date, character_searcher, anime_searcher, get_anime_by_id]
     agent = create_react_agent(
         model=llm_model,
         tools=tools,
@@ -42,21 +41,13 @@ def load_character_identifier_agent():
     return agent
 
 
-def initialize_character_identifier_chat(agent, base64_image):
-    message_id = str(uuid.uuid4())
-    new_message_config = {"configurable": {"user_id": '1', "thread_id": '1', "message_id": message_id}}
-    messages = HumanMessage(content=[{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},},])
-    chat = st.chat_message('ai')
-    chat.write_stream((chunk.content for chunk, metadata in
-                       agent.stream({"messages": messages}, new_message_config, stream_mode="messages")))
-
-
-def initialize_chat(agent, user_id, thread_id):
+def initialize_chat(agent, user_id, thread_id, messages=""):
     message_id = str(uuid.uuid4())
     new_message_config = {"configurable": {"user_id": user_id, "thread_id": thread_id, "message_id": message_id}}
     chat = st.chat_message('ai')
     chat.write_stream((chunk.content for chunk, metadata in
-                       agent.stream({"messages": ""}, new_message_config, stream_mode="messages")))
+                       agent.stream({"messages": messages}, new_message_config, stream_mode="messages")
+                       if 'ToolMessage' not in str(type(chunk)) and chunk.content != ''))
 
 
 def load_messages(checkpointer, config):
