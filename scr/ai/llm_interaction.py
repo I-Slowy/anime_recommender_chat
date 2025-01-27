@@ -6,7 +6,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 
-from constantes import PROMPT, DEFAULT_LLM_MODEL
+from constantes import DEFAULT_LLM_MODEL, PROMPT, CHARACTER_IDENTIFIER_PROMPT
 from scr.ai.langchain_tools import mmr_retriever, anime_searcher, get_anime_by_id, get_animes_by_season, \
     get_current_date, character_searcher, get_anime_staff, get_anime_studios, get_anime_recommendations, \
     get_anime_reviews
@@ -34,8 +34,7 @@ def load_character_identifier_agent():
     agent = create_react_agent(
         model=llm_model,
         tools=tools,
-        state_modifier="Você é um especialista em identificação de personagens de anime, seu papel é responder quem é o personagem da imagem.",
-        checkpointer=MemorySaver(),
+        state_modifier=CHARACTER_IDENTIFIER_PROMPT,
         debug=False
     )
     return agent

@@ -22,5 +22,8 @@ if image:
     chat = st.chat_message('human')
     chat.markdown("Quem é o personagem da imagem?")
     chat.image(image, width=600)
-    initial_message = HumanMessage(content=[{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{encoded_image}"},},])
+    initial_message = HumanMessage(content=[
+        {"type": "text", "text": "Quem é o personagem que aparece na imagem?"},
+        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{encoded_image}"},},
+    ])
     initialize_chat(agent, '1', '2', messages=initial_message)
