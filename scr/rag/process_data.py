@@ -12,8 +12,7 @@ def save_text_as_file(text, file_name):
         f.write(text)
 
 
-def load_site():
-    source = "https://www.intoxianime.com/2024/11/guia-de-novos-animes-de-janeiro-2025/"
+def load_site(source):
     converter = DocumentConverter()
     result = converter.convert(source)
     markdown_result = result.document.export_to_markdown()
