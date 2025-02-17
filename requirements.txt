@@ -11,3 +11,5 @@ langgraph~=0.2.61
 psycopg-pool~=3.2.4
 typing_extensions~=4.12.2
 faiss-cpu
+psycopg[binary]
+langgraph-checkpoint-postgres

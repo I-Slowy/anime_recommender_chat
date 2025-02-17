@@ -11,10 +11,6 @@ RUN apt-get update && apt-get install -y \
 
 RUN pip3 install --upgrade pip
 
-RUN pip3 install psycopg[binary]
-
-RUN pip3 install langgraph-checkpoint-postgres
-
 RUN pip3 install -r requirements.txt
 
 EXPOSE 8502
