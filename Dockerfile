@@ -15,6 +15,8 @@ COPY requirements.txt .
 
 RUN pip3 install -r requirements.txt
 
+COPY app.py .
+
 EXPOSE 8502
 
 HEALTHCHECK CMD curl --fail http://localhost:8502/_stcore/health
