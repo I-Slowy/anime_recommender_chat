@@ -28,4 +28,4 @@ jobs:
       run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
     - name: Push the Docker image to GitHub Container Registry
-      run: docker push ghcr.io/${{ github.repository_owner }}/arc:${{ env.IMAGE_TAG }}
+      run: docker push ghcr.io/${{ env.REPO_OWNER }}/arc:${{ env.IMAGE_TAG }}
