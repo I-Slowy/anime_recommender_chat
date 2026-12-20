@@ -1,4 +1,5 @@
 import os
+import re
 
 POSTGRES_DB_URI = os.getenv("DB_URI", "postgresql://postgres:postgres@localhost:5432/arc?sslmode=disable")
 DEFAULT_LLM_MODEL = 'gpt-4o-mini'
@@ -12,3 +13,21 @@ corretas e atualizadas.
 CHAT_FILES_PATH = 'scr/rag/chat_files'
 FAISS_DB_PATH = 'scr/rag/faiss_bd'
 ANILIST_API_URI = 'https://graphql.anilist.co'
+
+MIN_USERNAME_LENGTH = 3
+MAX_USERNAME_LENGTH = 32
+MIN_PASSWORD_LENGTH = 8
+MAX_DISPLAY_NAME_LENGTH = 64
+
+
+def user_thread_id(user_id: str) -> str:
+    """Retorna o thread_id do LangGraph exclusivo de um usuário."""
+    return f"user-{user_id}"
+
+
+def safe_user_id(user_id: str) -> str:
+    """Normaliza o id do usuário para ser usado com segurança em caminhos de arquivos."""
+    value = str(user_id).strip()
+    if not value:
+        raise ValueError("user_id é obrigatório.")
+    return re.sub(r"[^A-Za-z0-9_-]", "_", value)
