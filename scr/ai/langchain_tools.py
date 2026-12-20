@@ -6,10 +6,10 @@ from langchain_core.tools import tool
 from pydantic.v1 import BaseModel, Field
 
 from scr.infra.infra_vector_db import mmr_search
+from scr.rag.web_crawler import research_latest_season_guide
 from scr.infra.anilist_web_client import anilist_anime_search, get_anime_by_media_id, get_season_animes, \
     anilist_character_search, get_anime_staff_by_media_id, get_anime_studios_by_media_id, \
     get_anime_recommendation_by_media_id, get_anime_reviews_by_media_id
-from scr.rag.web_crawler import research_latest_season_guide
 
 
 class MmrRetrieverArgs(BaseModel):
@@ -28,12 +28,16 @@ class MmrRetrieverArgs(BaseModel):
     )
 
 
-@tool(args_schema=MmrRetrieverArgs)
-def mmr_retriever(query: str, k: Optional[int] = 5, fetch_k: Optional[int] = 20) -> str:
-    """Recupera documentos relevantes utilizando Max-Marginal-Relevance a partir de uma query fornecida. Retorna os
-    documentos mais relevantes e seus metadados como uma string formatada."""
-    result = mmr_search(query, k, fetch_k)
-    return result
+def create_mmr_retriever_tool(user_id: str):
+    """Cria a tool de recuperação vinculada à base vetorial de um único usuário."""
+
+    @tool(args_schema=MmrRetrieverArgs)
+    def mmr_retriever(query: str, k: Optional[int] = 5, fetch_k: Optional[int] = 20) -> str:
+        """Recupera documentos relevantes utilizando Max-Marginal-Relevance a partir de uma query fornecida. Retorna os
+        documentos mais relevantes e seus metadados como uma string formatada."""
+        return mmr_search(query, k, fetch_k, user_id=user_id)
+
+    return mmr_retriever
 
 
 @tool()
@@ -126,18 +130,18 @@ def get_current_date() -> str:
     return f'A data de hoje é: {current_date}'
 
 
-def create_season_guide_researcher_tool():
-    """Cria a tool que pesquisa e indexa o guia de temporada mais recente."""
+def create_season_guide_researcher_tool(user_id: str):
+    """Cria a tool que pesquisa e indexa o guia de temporada mais recente para o usuário."""
 
     @tool()
     def season_guide_researcher() -> str:
         """Pesquisa automaticamente no site IntoxiAnime o guia de temporada mais recente. Acessa a categoria
-        'Guia da Temporada', identifica o post mais recente, baixa o conteúdo e indexa os trechos na base vetorial.
-        Use quando o usuário perguntar sobre os animes da temporada atual ou pedir o guia mais recente.
+        'Guia da Temporada', identifica o post mais recente, baixa o conteúdo e indexa os trechos na base vetorial
+        do usuário. Use quando o usuário perguntar sobre os animes da temporada atual ou pedir o guia mais recente.
         Depois de usar esta ferramenta, use a ferramenta mmr_retriever para consultar animes, sinopses, gêneros,
         streaming, datas de estreia e comentários do guia."""
         try:
-            result = research_latest_season_guide()
+            result = research_latest_season_guide(user_id)
         except Exception as exc:
             return f"Não foi possível pesquisar o guia de temporada mais recente: {exc}"
 
@@ -151,8 +155,25 @@ def create_season_guide_researcher_tool():
             f"Guia de temporada mais recente encontrado e indexado: {guide.title}\n"
             f"URL: {guide.url}\n"
             f"Publicado em: {published_at}\n"
-            f"Trechos indexados: {result.chunks_indexed}.\n"
+            f"Trechos indexados: {result.chunks_indexed} (total na base: {result.total_chunks}).\n"
             "Use a ferramenta mmr_retriever para consultar os detalhes do guia."
         )
 
     return season_guide_researcher
+
+
+def get_tools(user_id: str) -> list:
+    """Retorna as tools do agente, com o retriever isolado para o usuário informado."""
+    return [
+        get_current_date,
+        anime_searcher,
+        character_searcher,
+        get_animes_by_season,
+        get_anime_by_id,
+        get_anime_recommendations,
+        get_anime_reviews,
+        get_anime_staff,
+        get_anime_studios,
+        create_mmr_retriever_tool(user_id),
+        create_season_guide_researcher_tool(user_id),
+    ]

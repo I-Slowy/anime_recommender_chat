@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
-from scr.ai import langchain_tools, llm_interaction
+from scr.ai import langchain_tools
 from scr.rag import web_crawler
 
 CATEGORY_HTML = """
@@ -83,7 +83,7 @@ class ParseLatestGuideTests(unittest.TestCase):
 
 
 class ResearchLatestGuideTests(unittest.TestCase):
-    def test_research_loads_splits_and_indexes(self):
+    def test_research_loads_splits_and_indexes_for_user(self):
         guide = web_crawler.SeasonGuide(
             title="Guia de Novos Animes de Janeiro 2027",
             url="https://www.intoxianime.com/2026/11/guia-de-novos-animes-de-janeiro-2027/",
@@ -92,15 +92,18 @@ class ResearchLatestGuideTests(unittest.TestCase):
         with patch.object(web_crawler, "find_latest_season_guide", return_value=guide) as find_mock, \
                 patch.object(web_crawler, "load_site", return_value="conteúdo do guia") as load_mock, \
                 patch.object(web_crawler, "text_split", return_value=["trecho 1", "trecho 2"]) as split_mock, \
-                patch.object(web_crawler, "vectorstore_save_document") as save_mock:
-            result = web_crawler.research_latest_season_guide()
+                patch.object(web_crawler, "vectorstore_save_document") as save_mock, \
+                patch.object(web_crawler, "user_vectorstore_count", return_value=2) as count_mock:
+            result = web_crawler.research_latest_season_guide("alice")
 
         find_mock.assert_called_once_with(web_crawler.INTOXIANIME_SEASON_GUIDE_URL)
-        load_mock.assert_called_once_with(guide.url)
+        load_mock.assert_called_once_with(guide.url, "alice")
         split_mock.assert_called_once_with("conteúdo do guia", 1500, 200)
-        save_mock.assert_called_once_with(["trecho 1", "trecho 2"])
+        save_mock.assert_called_once_with(["trecho 1", "trecho 2"], "alice")
+        count_mock.assert_called_once_with("alice")
         self.assertEqual(result.guide, guide)
         self.assertEqual(result.chunks_indexed, 2)
+        self.assertEqual(result.total_chunks, 2)
 
     def test_research_rejects_empty_guide_content(self):
         guide = web_crawler.SeasonGuide(title="Guia vazio", url="https://www.intoxianime.com/vazio/")
@@ -108,7 +111,7 @@ class ResearchLatestGuideTests(unittest.TestCase):
                 patch.object(web_crawler, "load_site", return_value="   "), \
                 patch.object(web_crawler, "vectorstore_save_document") as save_mock:
             with self.assertRaises(web_crawler.SeasonGuideCrawlError):
-                web_crawler.research_latest_season_guide()
+                web_crawler.research_latest_season_guide("alice")
         save_mock.assert_not_called()
 
 
@@ -121,11 +124,12 @@ class SeasonGuideToolTests(unittest.TestCase):
                 published_at=datetime(2026, 11, 28, 17, 8, 51, tzinfo=timezone.utc),
             ),
             chunks_indexed=12,
+            total_chunks=12,
         )
         with patch.object(langchain_tools, "research_latest_season_guide", return_value=result) as research_mock:
-            tool = langchain_tools.create_season_guide_researcher_tool()
+            tool = langchain_tools.create_season_guide_researcher_tool("alice")
             output = tool.invoke({})
-        research_mock.assert_called_once_with()
+        research_mock.assert_called_once_with("alice")
         self.assertIn("Guia de Novos Animes de Janeiro 2027", output)
         self.assertIn("janeiro-2027", output)
         self.assertIn("12", output)
@@ -137,21 +141,17 @@ class SeasonGuideToolTests(unittest.TestCase):
             "research_latest_season_guide",
             side_effect=web_crawler.SeasonGuideCrawlError("site fora do ar"),
         ):
-            tool = langchain_tools.create_season_guide_researcher_tool()
+            tool = langchain_tools.create_season_guide_researcher_tool("alice")
             output = tool.invoke({})
         self.assertIn("Não foi possível", output)
         self.assertIn("site fora do ar", output)
 
-    def test_agent_tools_include_season_guide_researcher(self):
-        with patch.object(llm_interaction, "ChatOpenAI"), \
-                patch.object(llm_interaction, "PostgresSaver"), \
-                patch.object(llm_interaction, "create_react_agent") as create_agent_mock:
-            llm_interaction.load_agent(MagicMock())
-
-        tools = create_agent_mock.call_args.kwargs["tools"]
-        tool_names = {tool.name for tool in tools}
-        self.assertIn("season_guide_researcher", tool_names)
-        self.assertIn("mmr_retriever", tool_names)
+    def test_tools_include_isolated_season_guide_researcher(self):
+        alice_tools = {t.name: t for t in langchain_tools.get_tools("alice")}
+        bob_tools = {t.name: t for t in langchain_tools.get_tools("bob")}
+        self.assertIn("season_guide_researcher", alice_tools)
+        self.assertIn("season_guide_researcher", bob_tools)
+        self.assertIsNot(alice_tools["season_guide_researcher"], bob_tools["season_guide_researcher"])
 
 
 if __name__ == "__main__":

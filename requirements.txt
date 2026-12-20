@@ -2,6 +2,10 @@ langchain-community~=0.3.14
 langchain-openai~=0.2.14
 langchain-text-splitters~=0.3.5
 docling~=2.15.0
+# docling 2.15.x não é compatível com versões recentes de docling-core/docling-ibm-models/docling-parse
+docling-core~=2.14.0
+docling-ibm-models~=3.1.2
+docling-parse~=3.0.0
 langchain-core~=0.3.29
 pydantic~=2.10.5
 streamlit~=1.41.1

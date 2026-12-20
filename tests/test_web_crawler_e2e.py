@@ -72,36 +72,37 @@ class SeasonGuideCrawlerE2ETests(unittest.TestCase):
         try:
             chat_files_dir = os.path.join(tmp, "chat_files")
             faiss_dir = os.path.join(tmp, "faiss_bd")
-            os.makedirs(chat_files_dir, exist_ok=True)
-            os.makedirs(faiss_dir, exist_ok=True)
             with patch.object(process_data, "CHAT_FILES_PATH", chat_files_dir), \
                     patch.object(infra_vector_db, "FAISS_DB_PATH", faiss_dir), \
                     patch.object(infra_vector_db, "OpenAIEmbeddings", FakeEmbeddings):
-                result = web_crawler.research_latest_season_guide()
+                result = web_crawler.research_latest_season_guide("e2e-user")
 
-                stored_files = os.listdir(chat_files_dir) if os.path.isdir(chat_files_dir) else []
-                index_file = os.path.join(faiss_dir, "index.faiss")
-                self.assertTrue(os.path.exists(index_file), "Índice FAISS não foi criado.")
+                user_chat_dir = os.path.join(chat_files_dir, "user_e2e-user")
+                stored_files = os.listdir(user_chat_dir) if os.path.isdir(user_chat_dir) else []
+                index_file = os.path.join(faiss_dir, "user_e2e-user", "index.faiss")
+                self.assertTrue(os.path.exists(index_file), "Índice FAISS do usuário não foi criado.")
                 indexed_vectors = int(faiss.read_index(index_file).ntotal)
 
                 retrieved = infra_vector_db.mmr_search(
-                    "animes da temporada", k=3, fetch_k=5
+                    "animes da temporada", k=3, fetch_k=5, user_id="e2e-user"
                 )
 
             self.assertTrue(result.guide.title.strip())
             self.assertIn("intoxianime.com", result.guide.url)
             self.assertGreater(result.chunks_indexed, 0)
-            self.assertEqual(result.chunks_indexed, indexed_vectors)
+            self.assertEqual(result.total_chunks, result.chunks_indexed)
+            self.assertEqual(result.total_chunks, indexed_vectors)
 
             self.assertEqual(len(stored_files), 1)
-            self.assertTrue(stored_files[0].endswith(".txt"))
-            saved_path = os.path.join(chat_files_dir, stored_files[0])
+            self.assertTrue(stored_files[0].endswith(".md"))
+            saved_path = os.path.join(user_chat_dir, stored_files[0])
             with open(saved_path, encoding="utf-8") as saved_file:
                 saved_content = saved_file.read()
             self.assertGreater(len(saved_content), 1000)
             self.assertIn("Sinopse", saved_content)
 
             self.assertIn("Content:", retrieved)
+            self.assertNotEqual(retrieved, infra_vector_db.NO_DOCUMENTS_MESSAGE)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

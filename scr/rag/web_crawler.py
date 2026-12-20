@@ -3,8 +3,8 @@
 O fluxo é:
 1. Acessa a página de categoria ``guia-da-temporada``;
 2. Extrai os posts listados e escolhe o mais recente pela data de publicação;
-3. Carrega o conteúdo completo do guia, salva o arquivo e indexa os trechos
-   na base vetorial.
+3. Carrega o conteúdo completo do guia, salva nos arquivos do usuário e indexa
+   os trechos na base vetorial isolada daquele usuário.
 """
 import re
 from dataclasses import dataclass
@@ -16,7 +16,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from constantes import INTOXIANIME_SEASON_GUIDE_URL
-from scr.infra.infra_vector_db import vectorstore_save_document
+from scr.infra.infra_vector_db import user_vectorstore_count, vectorstore_save_document
 from scr.rag.process_data import load_site, text_split
 
 REQUEST_TIMEOUT_SECONDS = 30
@@ -43,6 +43,7 @@ class SeasonGuide:
 class SeasonGuideResearchResult:
     guide: SeasonGuide
     chunks_indexed: int
+    total_chunks: int
 
 
 def _parse_datetime(raw_value: Optional[str]) -> Optional[datetime]:
@@ -147,15 +148,21 @@ def find_latest_season_guide(category_url: str = INTOXIANIME_SEASON_GUIDE_URL) -
 
 
 def research_latest_season_guide(
+    user_id: str,
     category_url: str = INTOXIANIME_SEASON_GUIDE_URL,
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
 ) -> SeasonGuideResearchResult:
-    """Pesquisa o guia mais recente, salva o conteúdo e indexa na base vetorial."""
+    """Pesquisa o guia mais recente, salva o conteúdo e indexa na base do usuário."""
     guide = find_latest_season_guide(category_url)
-    text = load_site(guide.url)
+    text = load_site(guide.url, user_id)
     if not text or not text.strip():
         raise SeasonGuideCrawlError(f"O guia mais recente ({guide.url}) não retornou conteúdo.")
     chunks = text_split(text, chunk_size, chunk_overlap)
-    vectorstore_save_document(chunks)
-    return SeasonGuideResearchResult(guide=guide, chunks_indexed=len(chunks))
+    vectorstore_save_document(chunks, user_id)
+    result = SeasonGuideResearchResult(
+        guide=guide,
+        chunks_indexed=len(chunks),
+        total_chunks=user_vectorstore_count(user_id),
+    )
+    return result

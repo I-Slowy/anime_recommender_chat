@@ -6,18 +6,17 @@ from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 
 from constantes import PROMPT, DEFAULT_LLM_MODEL
-from scr.ai.langchain_tools import mmr_retriever, anime_searcher, get_anime_by_id, get_animes_by_season, \
-    get_current_date, character_searcher, get_anime_staff, get_anime_studios, get_anime_recommendations, \
-    get_anime_reviews, create_season_guide_researcher_tool
+from scr.ai.langchain_tools import get_tools
 
 
-def load_agent(pool):
+def load_agent(pool, user_id):
+    """Cria o agente do LangGraph com as tools isoladas para o usuário informado.
+
+    O pool deve ter sido inicializado previamente com `init_database(pool)`.
+    """
     llm_model = ChatOpenAI(model_name=DEFAULT_LLM_MODEL)
-    tools = [get_current_date, anime_searcher, character_searcher, get_animes_by_season, get_anime_by_id,
-             get_anime_recommendations, get_anime_reviews, get_anime_staff, get_anime_studios, mmr_retriever,
-             create_season_guide_researcher_tool()]
+    tools = get_tools(user_id)
     checkpointer = PostgresSaver(pool)
-    checkpointer.setup()
     agent = create_react_agent(
         model=llm_model,
         tools=tools,
@@ -26,6 +25,21 @@ def load_agent(pool):
         debug=False
     )
     return agent
+
+
+def _message_text(content):
+    """Extrai o texto de mensagens cujo conteúdo pode ser string ou lista de blocos."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, dict):
+                parts.append(block.get("text", ""))
+            elif isinstance(block, str):
+                parts.append(block)
+        return "\n".join(part for part in parts if part)
+    return ""
 
 
 def initialize_chat(agent, user_id, thread_id):
@@ -37,15 +51,21 @@ def initialize_chat(agent, user_id, thread_id):
 
 
 def load_messages(checkpointer, config):
-    for message in checkpointer.get_tuple(config):
-        if isinstance(message, dict) and 'channel_values' in message and 'messages' in message['channel_values']:
-            for msg in message['channel_values']['messages']:
-                if 'ToolMessage' not in str(type(msg)) and msg.content != '':
-                    chat = st.chat_message('human' if 'HumanMessage' in str(type(msg)) else 'ai')
-                    chat.markdown(msg.content)
+    checkpoint = checkpointer.get(config)
+    if not checkpoint:
+        return
+    for msg in checkpoint.get('channel_values', {}).get('messages', []):
+        msg_type = type(msg).__name__
+        if msg_type == 'ToolMessage':
+            continue
+        content = _message_text(getattr(msg, 'content', ''))
+        if not content:
+            continue
+        chat = st.chat_message('human' if msg_type == 'HumanMessage' else 'ai')
+        chat.markdown(content)
 
 
-def load_chat(agent, pool, user_id='1', thread_id='1'):
+def load_chat(agent, pool, user_id, thread_id):
     checkpointer = PostgresSaver(pool)
     config = {"configurable": {"user_id": user_id, "thread_id": thread_id}}
     if checkpointer.get(config) is None:
@@ -54,7 +74,7 @@ def load_chat(agent, pool, user_id='1', thread_id='1'):
         load_messages(checkpointer, config)
 
 
-def process_new_user_message(agent, user_input, user_id='1', thread_id='1'):
+def process_new_user_message(agent, user_input, user_id, thread_id):
     chat = st.chat_message('human')
     chat.markdown(user_input)
     chat = st.chat_message('ai')
@@ -69,22 +89,7 @@ def process_new_user_message(agent, user_input, user_id='1', thread_id='1'):
     )
 
 
-def clear_chat_history(pool, thread_id='1'):
-    try:
-        with pool.connection() as conn:
-            with conn.cursor() as cursor:
-                # Start a transaction block
-                cursor.execute("BEGIN;")
-                delete_query_1 = "DELETE FROM checkpoint_blobs WHERE thread_id = %s"
-                delete_query_2 = "DELETE FROM checkpoint_writes WHERE thread_id = %s"
-                delete_query_3 = "DELETE FROM checkpoints WHERE thread_id = %s"
-                cursor.execute(delete_query_1, (thread_id,))
-                cursor.execute(delete_query_2, (thread_id,))
-                cursor.execute(delete_query_3, (thread_id,))
-                # Commit the transaction
-                cursor.execute("COMMIT;")
-                print(f"Deleted all references of thread_id: {thread_id}")
-    except Exception as e:
-        # Rollback the transaction in case of error
-        cursor.execute("ROLLBACK;")
-        print(f"Error deleting thread_id {thread_id}: {e}")
+def clear_chat_history(pool, thread_id):
+    """Remove apenas o histórico do thread informado (de um único usuário)."""
+    checkpointer = PostgresSaver(pool)
+    checkpointer.delete_thread(thread_id)

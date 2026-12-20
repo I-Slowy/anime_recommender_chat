@@ -2,6 +2,7 @@ __pycache__/
 
 .env
 /.idea
+/.venv
 
 /scr/rag/chat_files/*
 !.gitkeep
