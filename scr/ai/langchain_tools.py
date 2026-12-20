@@ -6,6 +6,7 @@ from langchain_core.tools import tool
 from pydantic.v1 import BaseModel, Field
 
 from scr.infra.infra_vector_db import mmr_search
+from scr.rag.web_crawler import research_latest_season_guide
 from scr.infra.anilist_web_client import anilist_anime_search, get_anime_by_media_id, get_season_animes, \
     anilist_character_search, get_anime_staff_by_media_id, get_anime_studios_by_media_id, \
     get_anime_recommendation_by_media_id, get_anime_reviews_by_media_id
@@ -129,6 +130,38 @@ def get_current_date() -> str:
     return f'A data de hoje é: {current_date}'
 
 
+def create_season_guide_researcher_tool(user_id: str):
+    """Cria a tool que pesquisa e indexa o guia de temporada mais recente para o usuário."""
+
+    @tool()
+    def season_guide_researcher() -> str:
+        """Pesquisa automaticamente no site IntoxiAnime o guia de temporada mais recente. Acessa a categoria
+        'Guia da Temporada', identifica o post mais recente, baixa o conteúdo e indexa os trechos na base vetorial
+        do usuário. Use quando o usuário perguntar sobre os animes da temporada atual ou pedir o guia mais recente.
+        Depois de usar esta ferramenta, use a ferramenta mmr_retriever para consultar animes, sinopses, gêneros,
+        streaming, datas de estreia e comentários do guia."""
+        try:
+            result = research_latest_season_guide(user_id)
+        except Exception as exc:
+            return f"Não foi possível pesquisar o guia de temporada mais recente: {exc}"
+
+        guide = result.guide
+        published_at = (
+            guide.published_at.strftime("%d/%m/%Y %H:%M UTC")
+            if guide.published_at
+            else "data desconhecida"
+        )
+        return (
+            f"Guia de temporada mais recente encontrado e indexado: {guide.title}\n"
+            f"URL: {guide.url}\n"
+            f"Publicado em: {published_at}\n"
+            f"Trechos indexados: {result.chunks_indexed} (total na base: {result.total_chunks}).\n"
+            "Use a ferramenta mmr_retriever para consultar os detalhes do guia."
+        )
+
+    return season_guide_researcher
+
+
 def get_tools(user_id: str) -> list:
     """Retorna as tools do agente, com o retriever isolado para o usuário informado."""
     return [
@@ -142,4 +175,5 @@ def get_tools(user_id: str) -> list:
         get_anime_staff,
         get_anime_studios,
         create_mmr_retriever_tool(user_id),
+        create_season_guide_researcher_tool(user_id),
     ]

@@ -13,6 +13,7 @@ corretas e atualizadas.
 CHAT_FILES_PATH = 'scr/rag/chat_files'
 FAISS_DB_PATH = 'scr/rag/faiss_bd'
 ANILIST_API_URI = 'https://graphql.anilist.co'
+INTOXIANIME_SEASON_GUIDE_URL = 'https://www.intoxianime.com/category/guia-da-temporada/'
 
 MIN_USERNAME_LENGTH = 3
 MAX_USERNAME_LENGTH = 32
