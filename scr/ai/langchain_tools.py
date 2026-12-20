@@ -27,12 +27,16 @@ class MmrRetrieverArgs(BaseModel):
     )
 
 
-@tool(args_schema=MmrRetrieverArgs)
-def mmr_retriever(query: str, k: Optional[int] = 5, fetch_k: Optional[int] = 20) -> str:
-    """Recupera documentos relevantes utilizando Max-Marginal-Relevance a partir de uma query fornecida. Retorna os
-    documentos mais relevantes e seus metadados como uma string formatada."""
-    result = mmr_search(query, k, fetch_k)
-    return result
+def create_mmr_retriever_tool(user_id: str):
+    """Cria a tool de recuperação vinculada à base vetorial de um único usuário."""
+
+    @tool(args_schema=MmrRetrieverArgs)
+    def mmr_retriever(query: str, k: Optional[int] = 5, fetch_k: Optional[int] = 20) -> str:
+        """Recupera documentos relevantes utilizando Max-Marginal-Relevance a partir de uma query fornecida. Retorna os
+        documentos mais relevantes e seus metadados como uma string formatada."""
+        return mmr_search(query, k, fetch_k, user_id=user_id)
+
+    return mmr_retriever
 
 
 @tool()
@@ -123,3 +127,19 @@ def get_current_date() -> str:
     """Retorna a data atual no formato YYYY-MM-DD."""
     current_date = datetime.now().strftime("%Y-%m-%d")
     return f'A data de hoje é: {current_date}'
+
+
+def get_tools(user_id: str) -> list:
+    """Retorna as tools do agente, com o retriever isolado para o usuário informado."""
+    return [
+        get_current_date,
+        anime_searcher,
+        character_searcher,
+        get_animes_by_season,
+        get_anime_by_id,
+        get_anime_recommendations,
+        get_anime_reviews,
+        get_anime_staff,
+        get_anime_studios,
+        create_mmr_retriever_tool(user_id),
+    ]

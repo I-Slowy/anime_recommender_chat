@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.env
+.env.*
+scr/rag/chat_files/*
+!scr/rag/chat_files/.gitkeep
+scr/rag/faiss_bd/*
+!scr/rag/faiss_bd/.gitkeep
+tests
