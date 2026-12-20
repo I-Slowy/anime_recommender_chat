@@ -11,10 +11,14 @@ import streamlit as st  # noqa: E402
 from scr.ui.auth import current_user, logout_user  # noqa: E402
 from scr.ui.landing_page import render_landing_page  # noqa: E402
 
-
 def _render_user_sidebar(user):
     with st.sidebar:
         st.markdown("### 🍥 Anime Recommender")
+        st.divider()
+        st.caption("Páginas:")
+        st.page_link("scr/pages/chat_page.py", icon="💬", label="Recommender Chat")
+        st.page_link("scr/pages/calendar_page.py", icon="📆", label="Season Calendar")
+        st.page_link("scr/pages/retriever_config.py", icon="📄", label="Retriever Config")
         st.divider()
         st.markdown(f"**👤 {user['display_name']}**")
         st.caption(f"@{user['username']}")
@@ -44,8 +48,6 @@ def main():
     if flash_message:
         st.toast(flash_message, icon="👋")
 
-    _render_user_sidebar(user)
-
     pages = {
         "Páginas:": [
             st.Page("scr/pages/chat_page.py", icon='💬', title="Recommender Chat", default=True),
@@ -54,7 +56,8 @@ def main():
         ]
     }
 
-    pg = st.navigation(pages)
+    pg = st.navigation(pages, position="hidden")
+    _render_user_sidebar(user)
     pg.run()
 
 
